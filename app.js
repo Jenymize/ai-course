@@ -119,6 +119,16 @@
   $$('.mod__head').forEach(h => h.addEventListener('click', () => h.parentElement.classList.toggle('is-open')));
 
   /* ---------- buy buttons: ссылки Prodamus ---------- */
+  // days until new year
+  (() => {
+    const now = new Date();
+    const d = Math.max(1, Math.ceil((new Date(now.getFullYear() + 1, 0, 1) - now) / 864e5));
+    const n10 = d % 10, n100 = d % 100;
+    const w = (n10 === 1 && n100 !== 11) ? 'день' : (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) ? 'дня' : 'дней';
+    $$('[data-ny]').forEach(el => { el.textContent = d; });
+    $$('[data-ny-word]').forEach(el => { el.textContent = w; });
+  })();
+
   const LINKS = { film: '', self: '', check: '', personal: '' };
   $$('.plan__btn').forEach(b => {
     const url = LINKS[b.dataset.plan];
