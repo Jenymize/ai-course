@@ -129,7 +129,12 @@
     $$('[data-ny-word]').forEach(el => { el.textContent = w; });
   })();
 
-  const LINKS = { film: '', self: '', check: '', personal: '' };
+  const LINKS = {
+    film: 'https://payform.ru/r2ddB0x/',
+    self: 'https://payform.ru/pnddBw4/',
+    check: 'https://payform.ru/5uddByI/',
+    personal: 'https://payform.ru/80ddBCM/'
+  };
   $$('.plan__btn').forEach(b => {
     const url = LINKS[b.dataset.plan];
     if (url) { b.href = url; b.target = '_blank'; b.rel = 'noopener'; return; }
