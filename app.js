@@ -141,6 +141,42 @@
     b.addEventListener('click', e => { e.preventDefault(); b.textContent = b.dataset.soon || 'скоро 🤍'; });
   });
 
+  /* ---------- mobile: «показать ещё» для работ учеников ---------- */
+  $$('.works__wall').forEach(w => {
+    const extra = w.children.length - 9;
+    if (extra <= 0) return;
+    const btn = document.createElement('button');
+    btn.className = 'works__more'; btn.type = 'button';
+    btn.textContent = `показать ещё ${extra} работ ↓`;
+    btn.addEventListener('click', () => {
+      const open = w.classList.toggle('is-open');
+      btn.textContent = open ? 'свернуть ↑' : `показать ещё ${extra} работ ↓`;
+      if (!open) w.scrollIntoView({ block: 'start' });
+    });
+    w.after(btn);
+  });
+
+  /* ---------- mobile: кнопка к тарифам внизу экрана ---------- */
+  (() => {
+    const price = document.getElementById('price') || document.getElementById('choose');
+    if (!price) return;
+    const page = location.pathname.split('/').pop();
+    const label = page === 'films.html' ? '<span>купить курс</span><b>21 000 ₽ →</b>'
+                : page === 'zero.html' ? '<span>тарифы</span><b>от 21 900 ₽ →</b>'
+                : '<span>выбрать курс</span><b>→</b>';
+    const bar = document.createElement('a');
+    bar.className = 'mcta'; bar.href = '#' + price.id; bar.innerHTML = label;
+    document.body.appendChild(bar);
+    const hero = document.querySelector('.hero, .hero--page');
+    const hideAt = [price, document.querySelector('.final'), document.querySelector('.foot')].filter(Boolean);
+    const vis = new Set();
+    let pastHero = !hero;
+    const upd = () => bar.classList.toggle('is-on', pastHero && vis.size === 0);
+    if (hero) new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; upd(); }).observe(hero);
+    const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? vis.add(e.target) : vis.delete(e.target)); upd(); });
+    hideAt.forEach(el => io.observe(el));
+  })();
+
   /* ---------- lightbox for reviews & works ---------- */
   const lb = document.createElement('div'); lb.className = 'lb'; lb.innerHTML = '<img alt="">'; document.body.appendChild(lb);
   $$('[data-zoom] img').forEach(im => im.addEventListener('click', () => { $('img', lb).src = im.src; lb.classList.add('is-on'); }));

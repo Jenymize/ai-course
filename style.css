@@ -502,3 +502,21 @@ section{position:relative;padding:clamp(80px,12vw,160px) var(--pad)}
 @media (max-width:560px){.ny__grid{grid-template-columns:1fr}.toons__vids{grid-template-columns:1fr 1fr}}
 .pick .seats--pick{color:#ffc2b9!important;font-size:11px}
 .plan .seats{font-size:13px;margin:14px 0 6px}.plan .seats i{width:11px;height:11px}
+
+/* ---------- v6 · mobile ---------- */
+:where(img[height]){height:auto}
+.works__more{display:none}
+.mcta{display:none}
+@media (max-width:700px){
+  .works__wall{columns:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:32px}
+  .works__wall figure{margin:0;aspect-ratio:3/4;border-radius:6px}
+  .works__wall img{width:100%;height:100%;object-fit:cover}
+  .works__wall:not(.is-open) figure:nth-child(n+10){display:none}
+  .works__more{display:flex;margin:18px auto 0;justify-content:center;align-items:center;gap:8px;padding:14px 22px;border-radius:999px;border:1px solid currentColor;background:none;color:inherit;font:inherit;font-size:15px;cursor:pointer}
+  .ny__grid{grid-template-columns:1fr 1fr;gap:10px}
+  .ny__card{padding:16px}
+  .ny__card p{font-size:13px}
+  .mcta{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;justify-content:space-between;align-items:center;padding:15px 20px;border-radius:999px;background:#141312;color:#fbf7f1;font-size:15px;text-decoration:none;box-shadow:0 14px 34px -10px rgba(0,0,0,.55);transform:translateY(140%);transition:transform .4s var(--ease)}
+  .mcta.is-on{transform:none}
+  .mcta b{font-weight:500}
+}
