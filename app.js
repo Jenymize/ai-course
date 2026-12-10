@@ -6,10 +6,10 @@
 
   /* ---------- 3D ring ---------- */
   const ids = [2, 24, 61, 33, 14, 65, 95, 49, 116, 19, 63, 37, 110, 76, 59, 27];
-  const stage = $('#ring');
+  const stage = $('#ring') || document.createElement('div');
   const n = ids.length;
   let radius = 0;
-  ids.forEach((id, i) => {
+  if ($('#ring')) ids.forEach((id, i) => {
     const c = document.createElement('div');
     c.className = 'ring__card';
     c.dataset.n = 'ai_' + String(id).padStart(3, '0');
@@ -53,7 +53,7 @@
     rot -= (reduce ? 0 : 0.12) + scrollBoost;
     tiltX += (tx - tiltX) * 0.05;
     my += (ty - my) * 0.05;
-    if (scrollY < innerHeight * 1.2)
+    if ($('#ring') && scrollY < innerHeight * 1.2)
       stage.style.transform = `translateZ(-${radius}px) rotateX(${tiltX}deg) rotateY(${rot + my}deg)`;
 
     // rows
@@ -66,8 +66,8 @@
     });
 
     // series
-    const rect = series.getBoundingClientRect();
-    if (rect.top < innerHeight && rect.bottom > 0) {
+    const rect = series ? series.getBoundingClientRect() : {top:1e9,bottom:-1};
+    if (series && rect.top < innerHeight && rect.bottom > 0) {
       const total = series.offsetHeight - innerHeight;
       const p = Math.min(1, Math.max(0, -rect.top / total));
       const dist = track.scrollWidth - innerWidth;
@@ -101,7 +101,7 @@
   $$('.flip').forEach(f => f.addEventListener('click', () => f.classList.toggle('is-on')));
 
   /* ---------- tabs ---------- */
-  const tabs = $('.tabs');
+  const tabs = $('.tabs') || document.createElement('div');
   function setTab(name) {
     $$('.tabs__btn').forEach(b => b.classList.toggle('is-on', b.dataset.tab === name));
     $$('.tabpane').forEach(p => p.classList.toggle('is-on', p.dataset.pane === name));
@@ -118,26 +118,18 @@
   });
   $$('.mod__head').forEach(h => h.addEventListener('click', () => h.parentElement.classList.toggle('is-open')));
 
-  /* ---------- price toggle ---------- */
-  const fmt = v => Number(v).toLocaleString('ru-RU').replace(/ /g, ' ');
-  $('#filmToggle').addEventListener('change', e => {
-    const on = e.target.checked;
-    $('.plans').classList.toggle('with-film', on);
-    $$('[data-base]').forEach(s => {
-      s.classList.add('is-swap');
-      setTimeout(() => { s.textContent = fmt(on ? s.dataset.film : s.dataset.base); s.classList.remove('is-swap'); }, 220);
-    });
+  /* ---------- buy buttons: ссылки Prodamus ---------- */
+  const LINKS = { film: '', self: '', check: '', personal: '' };
+  $$('.plan__btn').forEach(b => {
+    const url = LINKS[b.dataset.plan];
+    if (url) { b.href = url; b.target = '_blank'; b.rel = 'noopener'; return; }
+    b.addEventListener('click', e => { e.preventDefault(); b.textContent = b.dataset.soon || 'скоро 🤍'; });
   });
 
-  /* ---------- buy buttons: links добавим 10.12 ---------- */
-  const LINKS = { self: '', check: '', personal: '', film: '', self_film: '', check_film: '' };
-  $$('.plan__btn').forEach(b => b.addEventListener('click', e => {
-    const film = $('#filmToggle').checked && (b.dataset.plan === 'self' || b.dataset.plan === 'check');
-    const url = LINKS[b.dataset.plan + (film ? '_film' : '')];
-    if (url) { b.href = url; return; }
-    e.preventDefault();
-    b.textContent = 'откроется 10.12 🤍';
-  }));
+  /* ---------- lightbox for reviews & works ---------- */
+  const lb = document.createElement('div'); lb.className = 'lb'; lb.innerHTML = '<img alt="">'; document.body.appendChild(lb);
+  $$('[data-zoom] img').forEach(im => im.addEventListener('click', () => { $('img', lb).src = im.src; lb.classList.add('is-on'); }));
+  lb.addEventListener('click', () => lb.classList.remove('is-on'));
 
   /* ---------- cursor ---------- */
   if (fine && !reduce) {
@@ -149,7 +141,7 @@
       cur.style.transform = `translate(${cx}px,${cy}px) translate(-50%,-50%)`;
       requestAnimationFrame(loop);
     })();
-    $$('.flip, .v, .series__track figure, .pair figure').forEach(el => {
+    $$('.flip, .v, .series__track figure, .pair figure, [data-zoom] figure').forEach(el => {
       el.addEventListener('mouseenter', () => cur.classList.add('is-big'));
       el.addEventListener('mouseleave', () => cur.classList.remove('is-big'));
     });
